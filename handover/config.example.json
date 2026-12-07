@@ -1,0 +1,713 @@
+{
+  "_README": "COPY THIS FILE TO config.json AND FILL IN THE TWO PLACEHOLDERS (every targets.*.versions.*.accessKey, and cardSource.password). EDIT THIS FILE to change any request input. 'targets' = per-affiliate / per-webview-version connection + headers. 'features[x].body' = the default request body. 'features[x].overrides.<TARGET>.<VERSION>' = values that are deep-merged on top of the default body for that specific affiliate + version (use it for tcIdList, joinChannel, etc.). 'features[x].randomize' = which fields the app re-generates on every send.",
+  "server": {
+    "_README": "Exact origins of a hosted copy of this UI that may call this local server. Localhost is always allowed and needs no entry. Add ONLY the exact URL of your own deployment - never a wildcard such as *.vercel.app, because anyone can publish on that domain and would then be able to drive this server while it is running. Empty the list to accept local pages only.",
+    "allowedOrigins": [
+      "https://konaplate-webview-web.vercel.app"
+    ]
+  },
+  "defaults": {
+    "timeZone": "KST",
+    "contentType": "application/json",
+    "timeoutSeconds": 30,
+    "captureKeys": [
+      "userId",
+      "userKey",
+      "userNo",
+      "ciKey",
+      "accessToken",
+      "refreshToken",
+      "accountId",
+      "bankAccRegNo",
+      "bankCode",
+      "bankAccount",
+      "bankName",
+      "cardId",
+      "cardNo",
+      "par",
+      "applyId",
+      "applicationId",
+      "cardApplyNo",
+      "mobileCardNo",
+      "mobileCardCVC",
+      "mobileCardPar",
+      "mobileCardExpiryDate"
+    ]
+  },
+  "randomFields": {
+    "ci": {
+      "type": "token",
+      "length": 88,
+      "prefix": "KONAPL",
+      "charset": "alphanumeric",
+      "_note": "length is the TOTAL length including prefix (sample CI was 88 chars)"
+    },
+    "loginId": {
+      "type": "email",
+      "localLength": 8,
+      "domain": "yahoo.com",
+      "charset": "lower_alphanumeric"
+    },
+    "email": {
+      "type": "email",
+      "localLength": 9,
+      "domain": "yahoo.com",
+      "charset": "lower_alphanumeric"
+    },
+    "mobileNumber": {
+      "type": "mobile",
+      "prefix": "010",
+      "digits": 8,
+      "_note": "not randomized by default - add \"mobileNumber\" to features.user_registration.randomize to switch it on"
+    }
+  },
+  "cardSource": {
+    "_README": "Pulls physical test-card data from the KONA PLATE QA portal for the Card Registration step. Project is chosen by the selected WebView version; add a per-affiliate entry under 'projectsByTarget' if an affiliate needs a different one. Credentials are stored here in plain text - this file is local only.",
+    "enabled": true,
+    "autoFetch": true,
+    "baseUrl": "https://dev-qa.konapay.net:10444",
+    "email": "REPLACE_WITH_PORTAL_EMAIL",
+    "password": "REPLACE_WITH_PORTAL_PASSWORD",
+    "verifyTls": false,
+    "timeoutSeconds": 45,
+    "language": "en",
+    "statusFilter": "ACTIVE",
+    "maxCardAttempts": 12,
+    "projects": {
+      "V1": {
+        "name": "P1-P2-Tim Hortons-V1",
+        "projectId": "31201456118020001"
+      },
+      "V2": {
+        "name": "Revamped-P1-P2-BK",
+        "projectId": "31201031911600001"
+      }
+    },
+    "projectsByTarget": {},
+    "fieldMap": {
+      "physicalCardNo": "cardNo",
+      "physicalCardExpDate": "expiryDate",
+      "physicalCardCVC": "cvc",
+      "extMobileCardPar": "par"
+    }
+  },
+  "targets": {
+    "BURGER_KING": {
+      "label": "Burger King",
+      "versions": {
+        "V1": {
+          "baseUrl": "http://10.30.210.153:15890",
+          "aspId": "000187000000000",
+          "accessKey": "REPLACE_WITH_YOUR_ACCESS_KEY",
+          "endpoints": {
+            "user_registration": "/web-view/api/v1/user/registration",
+            "bank_account_registration": "/web-view/api/v1/bankaccounts/ars/register",
+            "bank_account_inquiry": "/web-view/api/v1/bankaccounts/inquiry",
+            "pg_info_inquiry": "/web-view/api/v1/bankaccounts/pg-info/inquiry",
+            "apply_card": "/web-view/api/v1/prepay-card/issue/delivery",
+            "card_registration": "/web-view/api/v1/prepay-card/physical/register",
+            "auto_recharge_bank_registration": "/web-view/api/v1/user/registration",
+            "auto_recharge_bank_registration_change_account": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci_auto_recharge": "/web-view/api/v1/user/registration"
+          }
+        },
+        "V2": {
+          "_note": "V2 uses the SAME path and AspId as V1 - only the access key differs (per the supplied cURLs)",
+          "baseUrl": "http://10.30.210.153:15890",
+          "aspId": "000187000000000",
+          "accessKey": "REPLACE_WITH_YOUR_ACCESS_KEY",
+          "endpoints": {
+            "user_registration": "/web-view/api/v1/user/registration",
+            "bank_account_registration": "/web-view/api/v1/bankaccounts/ars/register",
+            "bank_account_inquiry": "/web-view/api/v1/bankaccounts/inquiry",
+            "pg_info_inquiry": "/web-view/api/v1/bankaccounts/pg-info/inquiry",
+            "apply_card": "/web-view/api/v1/prepay-card/issue/delivery",
+            "card_registration": "/web-view/api/v1/prepay-card/physical/register",
+            "auto_recharge_bank_registration": "/web-view/api/v1/user/registration",
+            "auto_recharge_bank_registration_change_account": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci_auto_recharge": "/web-view/api/v1/user/registration"
+          }
+        }
+      }
+    },
+    "IKUKA": {
+      "label": "iKuka",
+      "versions": {
+        "V1": {
+          "baseUrl": "http://10.30.210.153:15890",
+          "aspId": "000163000000000",
+          "accessKey": "REPLACE_WITH_YOUR_ACCESS_KEY",
+          "endpoints": {
+            "user_registration": "/web-view/api/v1/user/registration",
+            "bank_account_registration": "/web-view/api/v1/bankaccounts/ars/register",
+            "bank_account_inquiry": "/web-view/api/v1/bankaccounts/inquiry",
+            "pg_info_inquiry": "/web-view/api/v1/bankaccounts/pg-info/inquiry",
+            "apply_card": "/web-view/api/v1/prepay-card/issue/delivery",
+            "card_registration": "/web-view/api/v1/prepay-card/physical/register",
+            "auto_recharge_bank_registration": "/web-view/api/v1/user/registration",
+            "auto_recharge_bank_registration_change_account": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci_auto_recharge": "/web-view/api/v1/user/registration"
+          }
+        },
+        "V2": {
+          "baseUrl": "http://10.30.210.153:15890",
+          "aspId": "000163000000000",
+          "accessKey": "REPLACE_WITH_YOUR_ACCESS_KEY",
+          "endpoints": {
+            "user_registration": "/web-view/api/v1/user/registration",
+            "bank_account_registration": "/web-view/api/v1/bankaccounts/ars/register",
+            "bank_account_inquiry": "/web-view/api/v1/bankaccounts/inquiry",
+            "pg_info_inquiry": "/web-view/api/v1/bankaccounts/pg-info/inquiry",
+            "apply_card": "/web-view/api/v1/prepay-card/issue/delivery",
+            "card_registration": "/web-view/api/v1/prepay-card/physical/register",
+            "auto_recharge_bank_registration": "/web-view/api/v1/user/registration",
+            "auto_recharge_bank_registration_change_account": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci": "/web-view/api/v1/user/registration",
+            "user_registration_without_ci_auto_recharge": "/web-view/api/v1/user/registration"
+          }
+        }
+      }
+    }
+  },
+  "features": {
+    "user_registration": {
+      "order": 1,
+      "label": "User Registration",
+      "method": "POST",
+      "randomize": [
+        "ci",
+        "loginId",
+        "email"
+      ],
+      "body": {
+        "ci": "KONAPL58K9WELg9LKDLNKS9l0sSNgVNdEuRYRsDFcr05JTGxG2Mp27kvSiMpH5oO475Gegfc43gDOLwmNh36rt59",
+        "loginId": "w1albc1m@yahoo.com",
+        "loginPassword": "112233",
+        "birthDate": "19920211",
+        "nationality": "Korean",
+        "gender": "Male",
+        "userName": "기충종",
+        "mobileNumber": "01087341335",
+        "email": "w1c1rfo1b@yahoo.com",
+        "joinChannel": "OPENAPI",
+        "addressInfo": {
+          "zipCode": "12345",
+          "address": "서울특별시 영등포구 은행로 3",
+          "addressDetail": "8층"
+        },
+        "tcIdList": [
+          "664156",
+          "664160"
+        ]
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {
+            "ci": "KONAPL58K9WELg9LKDLNKS9l0sSNgVNdEuRYRsDFcr05JTGxG2Mp27kvSiMpH5oO475Gegfc43gDOLwmNh36rt59",
+            "loginId": "w1albc1m@yahoo.com",
+            "loginPassword": "112233",
+            "birthDate": "19920211",
+            "nationality": "Korean",
+            "gender": "Male",
+            "userName": "기충종",
+            "mobileNumber": "01087341335",
+            "email": "w1c1rfo1b@yahoo.com",
+            "joinChannel": "OPENAPI",
+            "addressInfo": {
+              "zipCode": "12345",
+              "address": "서울특별시 영등포구 은행로 3",
+              "addressDetail": "8층"
+            },
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          }
+        },
+        "IKUKA": {
+          "V1": {
+            "tcIdList": [
+              "668151"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "668151"
+            ]
+          }
+        }
+      }
+    },
+    "bank_account_registration": {
+      "order": 2,
+      "label": "Bank Account Registration",
+      "method": "POST",
+      "randomize": [],
+      "_note": "{{userId}} is filled from the Session of the SELECTED affiliate + webview version, i.e. the user registered in step 1 under that same target.",
+      "body": {
+        "userId": "{{userId}}",
+        "bankAccount": "1002041963212",
+        "bankCode": "020",
+        "bankName": "우리은행",
+        "userName": "기충종",
+        "birthDate": "19920211",
+        "langCode": "ko",
+        "userType": "NORMAL",
+        "creationType": "FACE"
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {},
+          "V2": {}
+        },
+        "IKUKA": {
+          "V1": {},
+          "V2": {}
+        }
+      }
+    },
+    "bank_account_inquiry": {
+      "order": 3,
+      "label": "Bank Account Inquiry",
+      "method": "POST",
+      "randomize": [],
+      "_note": "{{userId}} = the user whose bank account was registered in step 2, taken from the Session of the selected affiliate + webview version. NOTE: the ARS registration in step 2 is not instantly visible here - fired within a second it can answer 200 with every bankAcc* field null. Wait a few seconds and send again; bankCode is what step 4 needs.",
+      "body": {
+        "userId": "{{userId}}"
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {},
+          "V2": {}
+        },
+        "IKUKA": {
+          "V1": {},
+          "V2": {}
+        }
+      }
+    },
+    "pg_info_inquiry": {
+      "order": 4,
+      "label": "PG Info Inquiry",
+      "method": "POST",
+      "randomize": [],
+      "_note": "{{bankCode}} comes from the step 3 response (bankAccForNormalRcg.bankCode). Verified to work with each version's own access key - the separate 6167e69-198ef80d... key from the sample cURL is not required.",
+      "body": {
+        "bankCode": "{{bankCode}}"
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {},
+          "V2": {}
+        },
+        "IKUKA": {
+          "V1": {},
+          "V2": {}
+        }
+      }
+    },
+    "apply_card": {
+      "order": 5,
+      "label": "Apply Card",
+      "method": "POST",
+      "randomize": [],
+      "_note": "{{userId}} comes from step 1 on the selected target. serviceId picks the product; isDeliveryRequired true = physical/plastic card, false = virtual card. Both are dropdowns in the Form view - add more serviceId products under 'options' below and they appear in the list.",
+      "body": {
+        "userInfo": {
+          "userId": "{{userId}}",
+          "addressInfo": {
+            "address": "서울특별시 영등포구 은행로 3",
+            "addressDetail": "8층",
+            "zipCode": "12345"
+          }
+        },
+        "serviceId": "000187000010000",
+        "isDeliveryRequired": true
+      },
+      "options": {
+        "serviceId": [
+          {
+            "value": "000187000010000",
+            "label": "000187000010000 — prepay card (from the sample cURL)"
+          },
+          {
+            "value": "000163000013000",
+            "label": "000163000013000 — iKuka Service 1 (placeholder until a project is loaded)"
+          }
+        ],
+        "isDeliveryRequired": [
+          {
+            "value": true,
+            "label": "true — physical / plastic card (delivery)"
+          },
+          {
+            "value": false,
+            "label": "false — virtual card (no delivery)"
+          }
+        ]
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {},
+          "V2": {}
+        },
+        "IKUKA": {
+          "V1": {
+            "userInfo": {
+              "userId": "{{userId}}",
+              "addressInfo": {
+                "address": "서울특별시 영등포구 은행로 3",
+                "addressDetail": "8층",
+                "zipCode": "12345"
+              }
+            },
+            "serviceId": "000163000013000",
+            "isDeliveryRequired": true
+          },
+          "V2": {
+            "serviceId": "000163000013000"
+          }
+        }
+      }
+    },
+    "card_registration": {
+      "order": 6,
+      "label": "Card Registration",
+      "method": "POST",
+      "randomize": [],
+      "cardSource": true,
+      "_note": "{{cardApplyNo}} comes from step 5 (Apply Card) and {{userId}} from step 1, both for the selected affiliate + webview version - they must belong to the same user. The three physicalCard* fields identify the actual plastic card and are meant to be typed in per run; the values listed under 'options' are the ones from the sample cURL.",
+      "body": {
+        "cardApplyNo": "{{cardApplyNo}}",
+        "userId": "{{userId}}",
+        "physicalCardNo": "0000000000000000",
+        "physicalCardExpDate": "3608",
+        "physicalCardCVC": "169",
+        "tcList": [],
+        "extMobileCardPar": "Q16CA77E66F2EE58D9C4EBED5BF"
+      },
+      "options": {
+        "physicalCardNo": [
+          {
+            "value": "0000000000000000",
+            "label": "0000000000000000 — placeholder; the portal supplies the real card"
+          }
+        ],
+        "physicalCardExpDate": [
+          {
+            "value": "3608",
+            "label": "3608 — YYMM, sample from the cURL"
+          }
+        ],
+        "physicalCardCVC": [
+          {
+            "value": "169",
+            "label": "169 — sample from the cURL"
+          }
+        ]
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {},
+          "V2": {}
+        },
+        "IKUKA": {
+          "V1": {},
+          "V2": {}
+        }
+      }
+    },
+    "auto_recharge_bank_registration": {
+      "order": 2.1,
+      "label": "Auto Recharge",
+      "method": "POST",
+      "randomize": [
+        "ci",
+        "loginId",
+        "email"
+      ],
+      "body": {
+        "ci": "KONAPL58K9WELg9LKDLNKS9ltsNgVNdEuRYRsDFcrC52JTGxG2Mp27kvSiMpH5oO475Gegfc43gDOLwmNh36rt59",
+        "loginId": "w1alnrc1m@yahoo.com",
+        "loginPassword": "112233",
+        "birthDate": "19920211",
+        "nationality": "Korean",
+        "gender": "Male",
+        "userName": "기충종",
+        "mobileNumber": "01087341335",
+        "email": "w1c1sro11b@yahoo.com",
+        "joinChannel": "OPENAPI",
+        "addressInfo": {
+          "zipCode": "12345",
+          "address": "서울특별시 영등포구 은행로 3",
+          "addressDetail": "8층"
+        },
+        "tcIdList": [
+          "664156",
+          "664160"
+        ]
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          }
+        },
+        "IKUKA": {
+          "V1": {
+            "tcIdList": [
+              "668151"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "668151"
+            ]
+          }
+        }
+      },
+      "runAllDefault": false,
+      "parent": "bank_account_registration",
+      "tooltip": [
+        "Auto Recharge — ARS test account",
+        "",
+        "bankCode      090",
+        "bankName      카카오뱅크",
+        "dateOfBirth   19850416",
+        "bankAccount   3333030304630",
+        "name          이지혜",
+        "mobileNumber  a number that can receive ARS calls"
+      ],
+      "role": "user_registration",
+      "_roleNote": "The cURL this was built from calls /user/registration and returns a userId, so it counts as a user registration in Records and in the session. Change this when the real auto-recharge endpoint is wired in."
+    },
+    "auto_recharge_bank_registration_change_account": {
+      "order": 2.2,
+      "label": "Auto Recharge- Change Account",
+      "method": "POST",
+      "randomize": [
+        "ci",
+        "loginId",
+        "email"
+      ],
+      "runAllDefault": false,
+      "_note": "Built from the pasted cURL, whose access key 6167e69-15cc...07e1e belongs to the portal project 'Revamped-P3-P4-BK'. Load that project in the Project field and the ASP ID and key come from it.",
+      "body": {
+        "ci": "KONAPL58K9WELg9LKDLN3S9ltsSNgVNdEuRYRsDFLaC5JTGxG2Mp27kvSiMpH5oO475Gegfc43gDOLwmNh36rt59",
+        "loginId": "w1alntuc1m@yahoo.com",
+        "loginPassword": "112233",
+        "birthDate": "19820716",
+        "nationality": "Korean",
+        "gender": "Male",
+        "userName": "충먹금",
+        "mobileNumber": "01087341335",
+        "email": "w1c1safo11b@yahoo.com",
+        "joinChannel": "OPENAPI",
+        "addressInfo": {
+          "zipCode": "12345",
+          "address": "서울특별시 영등포구 은행로 3",
+          "addressDetail": "8층"
+        },
+        "tcIdList": [
+          "664156",
+          "664160"
+        ]
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          }
+        },
+        "IKUKA": {
+          "V1": {
+            "tcIdList": [
+              "668151"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "668151"
+            ]
+          }
+        }
+      },
+      "parent": "bank_account_registration",
+      "role": "user_registration",
+      "_roleNote": "The cURL this was built from calls /user/registration and returns a userId, so it counts as a user registration in Records and in the session. Change this when the real auto-recharge endpoint is wired in."
+    },
+    "user_registration_without_ci": {
+      "order": 1.1,
+      "label": "Without CI",
+      "method": "POST",
+      "parent": "user_registration",
+      "runAllDefault": false,
+      "randomize": [
+        "loginId",
+        "email"
+      ],
+      "randomFields": {
+        "loginId": {
+          "type": "email",
+          "localLength": 8,
+          "domain": "dispostable.com",
+          "charset": "lower_alphanumeric"
+        },
+        "email": {
+          "type": "email",
+          "localLength": 9,
+          "domain": "dispostable.com",
+          "charset": "lower_alphanumeric"
+        }
+      },
+      "body": {
+        "loginId": "t67Mb63@dispostable.com",
+        "loginPassword": "112233",
+        "birthDate": "19811128",
+        "nationality": "Korean",
+        "gender": "Male",
+        "userName": "전경영",
+        "mobileNumber": "01087341335",
+        "email": "t6117b63@dispostable.com",
+        "joinChannel": "OPENAPI",
+        "addressInfo": {
+          "zipCode": "12345",
+          "address": "서울특별시 영등포구 은행로 3",
+          "addressDetail": "8층"
+        },
+        "tcIdList": [
+          "664156",
+          "664160"
+        ]
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "664156",
+              "664160"
+            ]
+          }
+        },
+        "IKUKA": {
+          "V1": {
+            "tcIdList": [
+              "668151"
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              "668151"
+            ]
+          }
+        }
+      }
+    },
+    "user_registration_without_ci_auto_recharge": {
+      "order": 1.2,
+      "label": "Without CI- Auto Recharge",
+      "method": "POST",
+      "parent": "user_registration",
+      "runAllDefault": false,
+      "randomize": [
+        "loginId",
+        "email"
+      ],
+      "randomFields": {
+        "loginId": {
+          "type": "email",
+          "localLength": 8,
+          "domain": "dispostable.com",
+          "charset": "lower_alphanumeric"
+        },
+        "email": {
+          "type": "email",
+          "localLength": 9,
+          "domain": "dispostable.com",
+          "charset": "lower_alphanumeric"
+        }
+      },
+      "body": {
+        "loginId": "t671dh63@dispostable.com",
+        "loginPassword": "112233",
+        "birthDate": "19920211",
+        "nationality": "Korean",
+        "gender": "Male",
+        "userName": "기충종",
+        "mobileNumber": "01087341335",
+        "email": "t611063@dispostable.com",
+        "joinChannel": "OPENAPI",
+        "addressInfo": {
+          "zipCode": "12345",
+          "address": "서울특별시 영등포구 은행로 3",
+          "addressDetail": "8층"
+        },
+        "tcIdList": [
+          664156,
+          664160
+        ]
+      },
+      "overrides": {
+        "BURGER_KING": {
+          "V1": {
+            "tcIdList": [
+              664156,
+              664160
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              664156,
+              664160
+            ]
+          }
+        },
+        "IKUKA": {
+          "V1": {
+            "tcIdList": [
+              668151
+            ]
+          },
+          "V2": {
+            "tcIdList": [
+              668151
+            ]
+          }
+        }
+      }
+    }
+  }
+}

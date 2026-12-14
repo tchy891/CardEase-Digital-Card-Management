@@ -1,7 +1,10 @@
 # video/ — the demo video build
 
-Renders `KONA-WebView-Console-demo.mp4` in the project root from the captures in
+Renders `../web/media/KONA-WebView-Console-demo.mp4` from the captures in
 `../Product Shots`, following the storyboard in `../VIDEO-PROMPT.md`.
+
+That is also where the sign-in page plays it from, so a rebuild is live on the next page load —
+`web/login.html` embeds it and `server.py` serves it with byte-range support.
 
 Nothing is generated or imagined. Every frame is a crop of a real screenshot of the console
 running against the QA host, moved, highlighted and captioned.
@@ -14,7 +17,7 @@ python video/render.py                  # the 90 s MP4  (about 5 minutes)
 
 | | |
 |---|---|
-| Output | `KONA-WebView-Console-demo.mp4`, 1920×1080, 30 fps, H.264 High, `+faststart` |
+| Output | `web/media/KONA-WebView-Console-demo.mp4`, 1920×1080, 30 fps, H.264 High, `+faststart` |
 | Size | **19.5 MB** — attaches to a Gmail message, which caps at 25 MB |
 | Audio | **none.** The clip is silent; see *Adding sound* below |
 | Needs | Python with Pillow, and ffmpeg (`winget install Gyan.FFmpeg`) |
@@ -66,11 +69,13 @@ The clip is silent on purpose: the music and the voiceover in `../VIDEO-PROMPT.m
 not mine to generate. Record or licence them, then mux without re-encoding the picture:
 
 ```bash
-ffmpeg -i KONA-WebView-Console-demo.mp4 -i voice.wav -i music.wav \
+ffmpeg -i web/media/KONA-WebView-Console-demo.mp4 -i voice.wav -i music.wav \
   -filter_complex "[2:a]volume=-18dB[m];[1:a][m]amix=inputs=2:duration=first[a]" \
   -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 128k -movflags +faststart \
-  KONA-WebView-Console-demo-sound.mp4
+  web/media/KONA-WebView-Console-demo.mp4.new
 ```
+
+Then swap it in and delete the `<i>Silent: ...</i>` line from the figcaption in `web/login.html`.
 
 128 kbps of AAC over 90 s adds about 1.4 MB, so the result still lands near 21 MB.
 

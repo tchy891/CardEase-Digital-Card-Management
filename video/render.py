@@ -431,7 +431,9 @@ def main():
     ap.add_argument("--at", nargs="*", default=None,
                     help="check a moment inside a shot, as index:seconds (e.g. 21:1.0)")
     ap.add_argument("--crf", type=int, default=21)
-    ap.add_argument("--out", default=os.path.join(ROOT, "KONA-WebView-Console-demo.mp4"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "web", "media",
+                                              "KONA-WebView-Console-demo.mp4"),
+                    help="where the clip lands; web/media is what login.html serves")
     args = ap.parse_args()
 
     shots = TL.build()
@@ -443,6 +445,7 @@ def main():
     if gaps:
         print("  WARNING - gaps or overlaps in the timeline: %s\n" % gaps)
 
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     if args.at:
         os.makedirs(PREVIEW, exist_ok=True)
         for spec in args.at:

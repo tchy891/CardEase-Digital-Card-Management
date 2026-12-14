@@ -33,6 +33,16 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(BASE_DIR, "web")
 HISTORY_DIR = os.path.join(BASE_DIR, "history")
 
+# Windows reads these from the registry, where they are sometimes missing or wrong - a machine
+# here returns None for .jpg. State them, so web/media/ is always served as what it is.
+for _ext, _type in ((".mp4", "video/mp4"), (".webm", "video/webm"), (".m4a", "audio/mp4"),
+                    (".jpg", "image/jpeg"), (".jpeg", "image/jpeg"), (".png", "image/png"),
+                    (".webp", "image/webp"), (".svg", "image/svg+xml"), (".js", "text/javascript")):
+    mimetypes.add_type(_type, _ext)
+
+RANGE_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
+MEDIA_CHUNK = 256 * 1024
+
 store = ConfigStore()
 store_lock = threading.Lock()
 
@@ -1006,13 +1016,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self, status, body, content_type="application/json; charset=utf-8", extra_headers=None):
         payload = body if isinstance(body, bytes) else str(body).encode("utf-8")
+        extra = dict(extra_headers or {})
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "no-store")
+        # answers are live data by default; a caller that knows better says so
+        self.send_header("Cache-Control", extra.pop("Cache-Control", "no-store"))
         for key, value in self._cors_headers().items():
             self.send_header(key, value)
-        for key, value in (extra_headers or {}).items():
+        for key, value in extra.items():
             self.send_header(key, value)
         self.end_headers()
         self.wfile.write(payload)
@@ -1097,13 +1109,85 @@ class Handler(BaseHTTPRequestHandler):
 
     def _static(self, relative):
         target = os.path.normpath(os.path.join(WEB_DIR, relative))
-        if not target.startswith(WEB_DIR) or not os.path.isfile(target):
+        # the separator matters: without it a sibling folder named web-something would pass
+        if not (target == WEB_DIR or target.startswith(WEB_DIR + os.sep)):
+            return self._json(404, {"error": "not found"})
+        if not os.path.isfile(target):
             return self._json(404, {"error": "not found"})
         content_type = mimetypes.guess_type(target)[0] or "application/octet-stream"
-        if content_type.startswith("text/") or content_type in ("application/javascript", "image/svg+xml"):
+        if content_type.startswith("text/") or content_type in ("application/javascript",
+                                                                "image/svg+xml"):
             content_type += "; charset=utf-8"
+        if content_type.startswith(("video/", "audio/")):
+            return self._media(target, content_type)
+        extra = ({"Cache-Control": "public, max-age=3600"}
+                 if content_type.startswith("image/") else None)
         with open(target, "rb") as handle:
-            return self._send(200, handle.read(), content_type)
+            return self._send(200, handle.read(), content_type, extra)
+
+    def _media(self, path, content_type):
+        """Serve a video or audio file in pieces, answering Range requests.
+
+        A browser does not download a clip and then play it: it asks for byte ranges, and it
+        asks again for wherever you drag the scrubber to. Answering every request with the whole
+        file - 19 MB for the demo on the sign-in page - would make the page slow, hold a copy in
+        memory per request, and leave seeking and the fullscreen timeline broken, because those
+        need a 206 with a Content-Range. So this streams, and says Accept-Ranges.
+        """
+        try:
+            size = os.path.getsize(path)
+        except OSError:
+            return self._json(404, {"error": "not found"})
+
+        start, end, status = 0, size - 1, 200
+        header = (self.headers.get("Range") or "").strip()
+        if header:
+            match = RANGE_RE.match(header)
+            first, last = (match.group(1), match.group(2)) if match else ("", "")
+            if not match or (first == "" and last == ""):
+                return self._range_not_satisfiable(size)
+            if first == "":                       # bytes=-500 - the last 500 bytes
+                start = max(0, size - int(last))
+            else:
+                start = int(first)
+                if last != "":
+                    end = min(int(last), size - 1)
+            if start > end or start >= size:
+                return self._range_not_satisfiable(size)
+            status = 206
+
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Accept-Ranges", "bytes")
+        if status == 206:
+            self.send_header("Content-Range", "bytes {0}-{1}/{2}".format(start, end, size))
+        # the clip only changes when the build is re-run, so let the browser keep it for a day
+        self.send_header("Cache-Control", "public, max-age=86400")
+        for key, value in self._cors_headers().items():
+            self.send_header(key, value)
+        self.end_headers()
+
+        remaining = end - start + 1
+        try:
+            with open(path, "rb") as handle:
+                handle.seek(start)
+                while remaining > 0:
+                    chunk = handle.read(min(MEDIA_CHUNK, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass          # the page was closed, or the player seeked away mid-chunk; not an error
+
+    def _range_not_satisfiable(self, size):
+        self.send_response(416)
+        self.send_header("Content-Range", "bytes */{0}".format(size))
+        self.send_header("Content-Length", "0")
+        for key, value in self._cors_headers().items():
+            self.send_header(key, value)
+        self.end_headers()
 
 
 def main():

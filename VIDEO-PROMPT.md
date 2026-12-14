@@ -259,8 +259,8 @@ Neutral or lightly Korean-accented English both work. Cue marks line up with the
 ## 6. Export settings — and the build that already does this
 
 **This video has been built.** `video/render.py` in this project renders the storyboard below
-straight from `Product Shots` to `KONA-WebView-Console-demo.mp4` — 1920×1080, 30 fps, 19.5 MB,
-silent. Change a caption or a time in `video/timeline.py` and run it again:
+straight from `Product Shots` to `web/media/KONA-WebView-Console-demo.mp4` — 1920×1080, 30 fps,
+19.5 MB, silent. The sign-in page at `/login.html` plays it from there. Change a caption or a time in `video/timeline.py` and run it again:
 
 ```powershell
 python video/render.py --preview     # one checkable PNG per shot
@@ -283,8 +283,14 @@ Result      19.5 MB silent, about 21 MB once sound is added - under Gmail's 25 M
 recorded or licensed; once you have them, mux without touching the picture:
 
 ```bash
-ffmpeg -i KONA-WebView-Console-demo.mp4 -i voice.wav -i music.wav   -filter_complex "[2:a]volume=-18dB[m];[1:a][m]amix=inputs=2:duration=first[a]"   -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 128k -movflags +faststart   KONA-WebView-Console-demo-sound.mp4
+ffmpeg -i web/media/KONA-WebView-Console-demo.mp4 -i voice.wav -i music.wav \
+  -filter_complex "[2:a]volume=-18dB[m];[1:a][m]amix=inputs=2:duration=first[a]" \
+  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 128k -movflags +faststart \
+  web/media/KONA-WebView-Console-demo.mp4.new
 ```
+
+Swap the new file in, then delete the `<i>Silent: ...</i>` line from the figcaption in
+`web/login.html`.
 
 `-movflags +faststart` matters: without it Gmail's inline player has to download the whole file
 before it will play. Both commands above set it.

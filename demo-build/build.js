@@ -329,7 +329,12 @@ function scan() {
 function vercelJson() {
   return JSON.stringify({
     $schema: "https://openapi.vercel.sh/vercel.json",
-    cleanUrls: true,
+    /* No cleanUrls. The app links to its pages by their real names - login.js
+       sends you to "index.html", and app.js's toGate() sends you back to
+       "login.html" - so rewriting those to extensionless paths only buys a
+       308 on every hop between the gate and the console. Serve them as they
+       are, which is also exactly what was tested. */
+    cleanUrls: false,
     trailingSlash: false,
     headers: [
       {

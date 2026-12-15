@@ -1,0 +1,11 @@
+{
+  "name": "kona-webview-console-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generator for the standalone, Vercel-deployable demo of the KONA WebView API console. Builds demo/ from web/ plus an in-browser mock layer; no dependencies.",
+  "scripts": {
+    "build:demo": "node demo-build/build.js",
+    "serve:demo": "node demo-build/serve.js",
+    "check:video": "node demo-build/check-video.js"
+  }
+}
